@@ -1,0 +1,24 @@
+{"q": "Which roles exist and what can a viewer do?", "doc": "issue-tracker-api", "has": "Read issues, teams, history"}
+{"q": "How does a user log in and get a token?", "doc": "issue-tracker-api", "has": "/auth/login"}
+{"q": "Can an issue be assigned to someone outside its team?", "doc": "issue-tracker-api", "has": "assignee must belong"}
+{"q": "How is the API deployed to AWS?", "doc": "issue-tracker-api", "has": "Secrets Manager"}
+{"q": "What filters does issue search support?", "doc": "issue-tracker-api", "has": "unassigned"}
+{"q": "What happens when a job fails on its final attempt?", "doc": "distributed-job-engine", "has": "DEAD"}
+{"q": "How do workers avoid running the same job twice?", "doc": "distributed-job-engine", "has": "Only one worker can win"}
+{"q": "Where do delayed retries wait before running again?", "doc": "distributed-job-engine", "has": "jobs:delayed"}
+{"q": "What happens to jobs if a worker process crashes?", "doc": "distributed-job-engine", "has": "10-minute lease"}
+{"q": "How do I scale out to more worker machines?", "doc": "distributed-job-engine", "has": "scale worker=3"}
+{"q": "Which security problems does the static scanner detect?", "doc": "ai-code-review-assistant", "has": "SQL injection"}
+{"q": "What happens when no LLM API key is configured?", "doc": "ai-code-review-assistant", "has": "no API key"}
+{"q": "Can I use it as a gate in continuous integration for pull requests?", "doc": "ai-code-review-assistant", "has": "fail-on"}
+{"q": "How is the model's JSON output validated?", "doc": "ai-code-review-assistant", "has": "malformed items"}
+{"q": "Does it review only the changed lines of a diff?", "doc": "ai-code-review-assistant", "has": "only the lines the change adds"}
+{"q": "Why can't std::function hold the tasks?", "doc": "task-runtime-cpp", "has": "can't store a callable"}
+{"q": "What happens to queued tasks when the pool is cancelled?", "doc": "task-runtime-cpp", "has": "broken_promise"}
+{"q": "How does backpressure work when the queue is full?", "doc": "task-runtime-cpp", "has": "Backpressure"}
+{"q": "Why does speedup stop growing when work holds a shared lock?", "doc": "task-runtime-cpp", "has": "capped at 1/"}
+{"q": "Which sanitizers and memory checkers run in CI?", "doc": "task-runtime-cpp", "has": "along with Valgrind"}
+{"q": "How is the SVM optimization problem solved?", "doc": "ml-algorithms-from-scratch", "has": "coordinate descent"}
+{"q": "How does the decision tree choose a split quickly?", "doc": "ml-algorithms-from-scratch", "has": "cumulative class counts"}
+{"q": "How accurate is k-NN on the digits dataset compared with scikit-learn?", "doc": "ml-algorithms-from-scratch", "has": "0.970"}
+{"q": "How do you keep enough components to explain 95 percent of the variance?", "doc": "ml-algorithms-from-scratch", "has": "n_components=0.95"}

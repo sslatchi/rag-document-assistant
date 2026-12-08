@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Document Assistant</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#141516);--panel:light-dark(#fff,#1d1f21);--ink:light-dark(#17181a,#ecebe7);--mut:light-dark(#5d5f63,#a2a4a8);--rule:light-dark(#dcdad4,#2e3134);--red:#c8302a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:32px 20px 64px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px}
+h1{grid-column:1/-1;margin:0;font-size:34px;letter-spacing:-.02em}
+h1+p{grid-column:1/-1;margin:-18px 0 0;color:var(--mut)}
+h2{font-size:15px;margin:0 0 10px}
+form{display:flex;gap:8px}
+input[type=text]{flex:1;min-height:48px;padding:0 14px;border:1px solid var(--rule);background:var(--panel);font-size:16px;color:inherit}
+button{min-height:48px;padding:0 18px;border:0;background:var(--red);color:#fff;font-weight:600;font-size:15px;cursor:pointer}
+button:disabled{opacity:.6}
+.answer{background:var(--panel);border:1px solid var(--rule);padding:16px 18px;margin-top:16px;min-height:80px}
+.answer p{margin:0}
+.meta{font-size:13px;color:var(--mut);margin-top:10px}
+.cite{display:inline-block;min-width:22px;padding:0 5px;margin:0 1px;background:var(--red);color:#fff;font-size:12px;font-weight:700;text-align:center;border-radius:3px;cursor:pointer}
+.sources{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.sources li{background:var(--panel);border:1px solid var(--rule);padding:10px 14px;font-size:14px}
+.sources li.cited{border-left:4px solid var(--red)}
+.sources li.flash{outline:2px solid var(--red)}
+.sources b{font-size:14px}
+.sources .sc{float:right;color:var(--mut);font-size:12px}
+.sources p{margin:6px 0 0;color:var(--mut);white-space:pre-wrap;max-height:9em;overflow:hidden}
+.docs{list-style:none;margin:0;padding:0}
+.docs li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.docs span{color:var(--mut);white-space:nowrap}
+.up{margin-top:14px;font-size:14px;color:var(--mut)}
+.examples{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.examples button{min-height:34px;padding:0 10px;background:transparent;color:inherit;border:1px solid var(--rule);font-weight:400;font-size:13px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Document Assistant</h1>
+  <p>Answers come only from the documents on the right, with numbered citations.</p>
+  <section>
+    <form id="f"><input type="text" id="q" placeholder="Ask a question about the documents" autocomplete="off" aria-label="Question"><button id="go">Ask</button></form>
+    <div class="examples" id="ex"></div>
+    <div class="answer" id="ans" aria-live="polite"><p style="color:var(--mut)">Your answer will appear here.</p></div>
+    <ol class="sources" id="src"></ol>
+  </section>
+  <aside>
+    <h2>Documents</h2>
+    <ul class="docs" id="docs"></ul>
+    <label class="up">Add a .md, .txt or .pdf file <input type="file" id="file" accept=".md,.txt,.pdf"></label>
+  </aside>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EXAMPLES=['How are failed jobs retried?','What does the viewer role allow?','Which sanitizers are used?','How is the SVM trained?'];
+$('#ex').innerHTML=EXAMPLES.map(e=>`<button type="button">${esc(e)}</button>`).join('');
+$('#ex').addEventListener('click',e=>{if(e.target.tagName==='BUTTON'){$('#q').value=e.target.textContent;ask()}});
+async function loadDocs(){const d=await (await fetch('/documents')).json();$('#docs').innerHTML=d.map(x=>`<li>${esc(x.title)}<span>${x.n_chunks} chunks</span></li>`).join('')||'<li>No documents yet</li>'}
+async function ask(){
+  const q=$('#q').value.trim();if(!q)return;$('#go').disabled=true;$('#ans').innerHTML='<p style="color:var(--mut)">Searching…</p>';
+  try{
+    const r=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,k:5})});
+    if(!r.ok)throw new Error(r.status);
+    const d=await r.json();
+    const html=esc(d.answer).replace(/\[(\d+)\]/g,(m,n)=>`<span class="cite" data-n="${n}">${n}</span>`);
+    $('#ans').innerHTML=`<p>${html}</p><div class="meta">${d.mode==='llm'?'Written by the model from the sources':'Extractive answer: the best-matching sentences from the sources'}${d.supported?'':'. Warning: the answer cites no source'}</div>`;
+    $('#src').innerHTML=d.sources.map(s=>`<li id="s${s.n}" class="${s.cited?'cited':''}"><span class="sc">score ${s.score}</span><b>[${s.n}] ${esc(s.title)}${s.heading?' › '+esc(s.heading):''}</b><p>${esc(s.text)}</p></li>`).join('');
+  }catch(err){$('#ans').innerHTML='<p>Something went wrong. Check that the server is running and try again.</p>'}
+  $('#go').disabled=false;
+}
+$('#f').addEventListener('submit',e=>{e.preventDefault();ask()});
+$('#ans').addEventListener('click',e=>{const n=e.target.dataset&&e.target.dataset.n;if(!n)return;const el=$('#s'+n);if(el){el.scrollIntoView({block:'nearest'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1200)}});
+$('#file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const fd=new FormData();fd.append('file',f);const r=await fetch('/documents/upload',{method:'POST',body:fd});if(!r.ok){alert((await r.json()).detail)};e.target.value='';loadDocs()});
+loadDocs();
+}
+</script>
+</body>
+</html>

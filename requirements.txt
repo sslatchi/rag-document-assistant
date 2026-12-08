@@ -1,0 +1,7 @@
+fastapi==0.165.2
+uvicorn[standard]==0.54.0
+pydantic-settings==2.16.4
+python-multipart==0.0.32
+httpx==0.29.0
+numpy>=1.26
+pypdf==6.17.0
